@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>KidsLanguageWorld Daycare — Scenario Runner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/><style>
+:root {
+  --bg: #f6f3ee; --card: #fff; --ink: #1a1a1a; --muted: #5c5c5c;
+  --accent: #0f6b5c; --accent2: #c45c26; --line: #e2ddd4;
+  --yellow: #fff6d6; --ok: #0f6b5c; --warn: #9a3412; --bad: #991b1b;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+  --radius: 14px; --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.45; }
+header.app {
+  position: static; z-index: 20; background: #0f3d36; color: #fff;
+  padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+header.app h1 { font-size: 1.15rem; margin: 0; font-weight: 650; letter-spacing: .01em; }
+header.app .sub { opacity: .8; font-size: .82rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .file-btn {
+  appearance: none; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600;
+  cursor: pointer; font-size: .85rem; background: #fff; color: #0f3d36;
+}
+button.primary { background: var(--accent2); color: #fff; }
+button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+button:hover { filter: brightness(1.05); }
+.file-btn { display: inline-flex; align-items: center; }
+.file-btn input { display: none; }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px;
+}
+.kpi {
+  background: var(--card); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  overflow: visible; min-width: 0;
+}
+.kpi .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.kpi .value {
+  font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--accent);
+  line-height: 1.35; overflow: visible; word-break: break-word;
+  font-variant-numeric: tabular-nums; letter-spacing: 0;
+}
+.kpi .value.warn { color: var(--warn); }
+.kpi .value.bad { color: var(--bad); }
+.presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.preset {
+  flex: 1; min-width: 220px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s, transform .15s;
+}
+.preset:hover { border-color: var(--accent); transform: translateY(-1px); }
+.preset.active { border-color: var(--accent); background: #eef8f5; }
+.preset h3 { margin: 0 0 4px; font-size: 1rem; }
+.preset p { margin: 0; color: var(--muted); font-size: .85rem; }
+.grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+@media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+  border: 1px solid var(--line); margin-bottom: 14px;
+}
+.card h2 { margin: 0 0 12px; font-size: 1.05rem; color: #0f3d36; display: flex; justify-content: space-between; align-items: baseline; }
+.card h2 span { font-size: .78rem; font-weight: 500; color: var(--muted); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.fields.full { grid-template-columns: 1fr; }
+@media (max-width: 600px) { .fields { grid-template-columns: 1fr; } }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+label strong { color: var(--ink); font-weight: 600; font-size: .88rem; }
+input[type=number], input[type=text], select {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .95rem;
+  background: var(--yellow); color: var(--ink); width: 100%;
+  line-height: 1.3;
+  min-height: 2.25rem;
+}
+/* Safari: default number spinners steal width and clip digits */
+input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+  height: auto;
+}
+input:focus, select:focus { outline: 2px solid rgba(15,107,92,.35); border-color: var(--accent); }
+input.ro { background: #f3f1ec; }
+.hint { font-size: .75rem; color: var(--muted); }
+/* overflow-x alone makes WebKit treat overflow-y as auto and can clip tall cell content */
+.table-wrap { overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td {
+  padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right;
+  overflow: visible; vertical-align: middle; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+th { background: #f0ebe3; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+tr.total td { font-weight: 700; background: #eef8f5; }
+tr.surplus td { font-weight: 700; color: var(--ok); font-size: 1.02rem; line-height: 1.35; }
+/* min-width:0 let Safari collapse menu number fields to nearly invisible */
+.menu-table input {
+  padding: 6px 8px; font-size: .88rem; min-width: 4.25rem; width: 100%;
+  min-height: 2rem; box-sizing: border-box;
+}
+.flag { background: #fff7ed; border-left: 4px solid var(--accent2); padding: 10px 12px; border-radius: 8px; font-size: .85rem; margin: 8px 0; }
+.flag strong { color: var(--warn); }
+.toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.toggle-row input { width: auto; accent-color: var(--accent); }
+footer.note { margin-top: 8px; font-size: .78rem; color: var(--muted); }
+.section-nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 -4px 14px; padding: 8px 4px; background: var(--bg); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; box-shadow: 0 6px 8px -8px rgba(0,0,0,.35); } .section-nav::-webkit-scrollbar { display: none; } .section-nav a { white-space: nowrap; flex: none; } section[id], details[id] { scroll-margin-top: 56px; } #printHead { display: none; } @media (max-width: 600px) { .section-nav { gap: 4px; padding: 6px 2px; } .section-nav a { font-size: .72rem !important; padding: 4px 8px !important; } }
+.section-nav a {
+  text-decoration: none; font-size: .8rem; padding: 6px 10px; border-radius: 999px;
+  background: #fff; color: var(--accent); border: 1px solid var(--line); font-weight: 600;
+}
+.locked-badge {
+  display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em;
+  background: #0f6b5c; color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+} @media print { @page { size: letter portrait; margin: 0.5in; } html, body { background: #fff !important; font-size: 10pt; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; } header.app, .toolbar, .section-nav, button, .file-btn, .presets { display: none !important; } #printHead { display: block !important; margin: 0 0 8px; } #printHead h1 { font-size: 15pt; margin: 0; } #printHead div { font-size: 9pt; color: #444; } main { padding: 0 !important; max-width: none !important; } .grid, .inputs-grid { display: block !important; } .card, details.panel { break-inside: auto; page-break-inside: auto; border: 1px solid #bbb; margin: 0 0 10px !important; } h2, h3, summary { break-after: avoid; page-break-after: avoid; } details > summary { list-style: none; } .table-wrap { overflow: visible !important; } table { width: 100%; border-collapse: collapse; font-size: 8.5pt; } thead { display: table-header-group; } tr, label { break-inside: avoid; page-break-inside: avoid; } input { border: 1px solid #999 !important; background: #fff !important; } .draft-banner { display: block !important; } }
+
+.ramp input{min-width:3.6rem;padding:4px 6px;font-size:.8rem;min-height:1.8rem}
+.saved-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .saved-row input,.saved-row select{width:auto;flex:1;min-width:160px}
+.saved-row button{background:#0f3d36;color:#fff} td.neg{color:var(--bad)}
+
+/* ===== Playful kids' theme (visual only) ===== */
+:root{--sun:#FFC93C;--coral:#FF6B6B;--teal:#4ECDC4;--sky:#3AA0FF;--grass:#7BC74D;--grape:#9B5DE5;
+ --bg:#FFFBF0;--card:#fff;--ink:#1f2340;--muted:#4b5170;--accent:#1d6fd1;--accent2:#e8484f;--line:#f0e3c4;
+ --yellow:#FFF4CC;--ok:#2e7d1f;--warn:#b4530a;--bad:#c62828;--radius:20px;
+ --shadow:0 2px 0 rgba(31,35,64,.06),0 10px 24px rgba(255,201,60,.18);
+ --font:"Nunito","Baloo 2",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,sans-serif}
+body{background:var(--bg) radial-gradient(circle at 8% 12%,rgba(78,205,196,.10) 0 120px,transparent 121px),radial-gradient(circle at 92% 40%,rgba(155,93,229,.08) 0 160px,transparent 161px)}
+h1,h2,h3,.kpi .value,.section-nav a{font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif}
+#appTop{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--bg);box-shadow:0 4px 14px rgba(31,35,64,.12)}
+header.app{background:linear-gradient(100deg,#3AA0FF 0%,#4ECDC4 55%,#7BC74D 100%);color:#10233f;box-shadow:none;border-bottom:4px solid var(--sun)}
+header.app h1{font-size:1.35rem;font-weight:800;color:#0e1f3a}
+header.app h1::before{content:"🧸 ";}
+header.app .sub{opacity:1;color:#13294b;font-weight:600}
+button,.file-btn{background:#fff;color:#1f2340;font-weight:700;box-shadow:0 2px 0 rgba(31,35,64,.15)}
+button.ghost,.file-btn.ghost{background:rgba(255,255,255,.92);color:#1f2340;border:2px solid #fff}
+button.primary{background:var(--coral);color:#fff;border:2px solid #fff}
+button:hover{transform:translateY(-1px)}
+.draft-banner{background:var(--sun);color:#3d2a00;font-weight:800;letter-spacing:.03em;text-align:center;padding:6px 14px;font-size:.82rem;border-bottom:2px dashed #e0a800}
+.section-nav{position:static;margin:0;padding:8px 12px;background:#fff;box-shadow:none;border-bottom:1px solid var(--line)}
+section[id],details[id],#kpis{scroll-margin-top:calc(var(--topH,140px) + 10px)}
+.section-nav a{border:0;color:#fff;font-weight:700;font-size:.88rem;padding:6px 14px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.section-nav a:nth-child(5n+1){background:var(--coral)}
+.section-nav a:nth-child(5n+2){background:var(--sky)}
+.section-nav a:nth-child(5n+3){background:var(--grass);color:#16310a}
+.section-nav a:nth-child(5n+4){background:var(--grape)}
+.section-nav a:nth-child(5n){background:var(--sun);color:#3d2a00}
+.section-nav a:nth-child(5n+1),.section-nav a:nth-child(5n+2),.section-nav a:nth-child(5n+4){color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kpi{border:0;border-top:6px solid var(--sky);border-radius:var(--radius)}
+.kpi:nth-child(5n+1){border-top-color:var(--coral)}.kpi:nth-child(5n+2){border-top-color:var(--sky)}.kpi:nth-child(5n+3){border-top-color:var(--grass)}.kpi:nth-child(5n+4){border-top-color:var(--grape)}.kpi:nth-child(5n){border-top-color:var(--sun)}
+.kpi .label{font-weight:700;color:var(--muted)}
+.kpi .value{font-size:1.5rem;font-weight:800;color:#1d4fa0}
+.card{border:2px solid var(--line);border-radius:var(--radius)}
+.card h2{color:#1f2340;font-size:1.2rem;font-weight:800}
+.card h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--sun);margin-right:8px;flex:none;align-self:center}
+.card h2{justify-content:flex-start;flex-wrap:wrap;gap:0 4px}.card h2 span{margin-left:auto}
+#space h2::before{background:var(--sky)}#tuition h2::before{background:var(--grass)}#staff h2::before{background:var(--grape)}#build h2::before{background:var(--coral)}#pl h2::before{background:var(--sky)}#ramp h2::before{background:var(--grass)}#rooms h2::before{background:var(--grape)}
+label strong{color:var(--ink);font-weight:700}
+input[type=number],input[type=text],select{border:2px solid #f3d98a;border-radius:12px;font-family:inherit}
+input:focus,select:focus{outline:3px solid rgba(58,160,255,.35);border-color:var(--sky)}
+th{background:#EAF6FF;color:#24426b;font-weight:800}
+tr:nth-child(even) td{background:#FFFDF6}
+tr.total td{background:#EEF9E6 !important;color:#173a0c}
+.flag{background:#FFF0F0;border-left-color:var(--coral);border-radius:12px}
+.saved-row button{background:var(--grape);color:#fff}
+.locked-badge{background:var(--grape)}
+@media (max-width:600px){header.app{padding:8px 12px;gap:6px}header.app h1{font-size:1rem}header.app .sub{display:none}
+ .toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.toolbar>*{flex:none;padding:5px 10px !important;font-size:.74rem !important}
+ .draft-banner{font-size:.68rem;padding:4px 8px}}
+@media print{#appTop{display:none !important}body{padding-top:0 !important;background:#fff !important}tr:nth-child(even) td{background:#fff}#printHead .draft-banner{display:block !important;margin:6px 0;border:1px solid #e0a800}}
+</style></head><body>
+<div id="appTop"><header class="app"><div><h1>KidsLanguageWorld Daycare — Scenario Runner</h1>
+<div class="sub">Separate business · part of 12358 Parklawn Dr, Rockville MD · Boyan L · default = Scenario B: 88 kids (64 Pre-K), $650k Year 0 · operating inputs from saved scenario 9/25/2026</div></div>
+<div class="toolbar"><button type="button" class="ghost" id="btnSave">Save JSON</button>
+<label class="file-btn ghost">Load JSON<input type="file" id="fileLoad" accept="application/json,.json"/></label>
+<button type="button" class="ghost" id="btnCsv">Download CSV</button>
+<button type="button" class="ghost" id="btnPdf">Download PDF</button>
+<button type="button" class="primary" id="btnReset">Reset to defaults</button></div></header>
+<div class="draft-banner" role="note">DRAFT — planning estimates only; not a financial offer or guarantee. Figures subject to CPA review.</div>
+<nav class="section-nav"><a href="#kpis">Results</a><a href="#saved">Saved</a><a href="#space">Space</a><a href="#tuition">Tuition</a><a href="#staff">Staff &amp; costs</a><a href="#build">Build-out</a><a href="#rooms">Rooms</a><a href="#cf">Cash flow</a><a href="#pl">P&amp;L</a><a href="#invest">Payback</a><a href="#ramp">Ramp</a><a href="#notes">Notes</a></nav></div>
+<main>
+<div id="printHead"></div>
+<div class="kpis" id="kpis"></div>
+<section class="card" id="saved"><h2>Saved scenarios <span>stored in this browser · yellow = editable · results update as you type</span></h2>
+<div class="saved-row"><input type="text" id="saveName" placeholder="Scenario name"/><button type="button" id="btnStore">Save scenario</button>
+<select id="presetList"></select><button type="button" id="btnPreset">Load built-in</button><select id="savedList"></select><button type="button" id="btnLoadSaved">Load</button><button type="button" id="btnDelSaved">Delete</button></div>
+<div class="hint" id="savedStatus" style="margin-top:6px"></div></section>
+<div class="grid"><div>
+<section class="card" id="space"><h2>Space &amp; enrollment <span>Maryland ratios · 35 usable sq ft/child</span></h2><div class="fields"><label><strong>Leased square feet</strong><input type="number" id="sqft" step="any"/></label><label><strong>Usable classroom share (%)</strong><input type="number" id="usable" step="any"/></label><label><strong>Usable outdoor play sq ft</strong><input type="number" id="outdoor" step="any"/></label><label><strong>Child toilets and sinks</strong><input type="number" id="toilets" step="1"/></label><label><strong>Separate adult toilet (1=yes)</strong><input type="number" id="adultToilet" step="1"/></label><label><strong>Rent per sq ft / year (incl. NNN)</strong><input type="number" id="rent" step="any"/></label><label><strong>Infant seats</strong><input type="number" id="seats_inf" step="1"/><span class=hint>Room ≤6 · 1:3</span></label><label><strong>Toddler seats</strong><input type="number" id="seats_tod" step="1"/><span class=hint>Room ≤9 · 1:3</span></label><label><strong>Twos seats</strong><input type="number" id="seats_two" step="1"/><span class=hint>Room ≤12 · 1:6</span></label><label><strong>Pre-K seats</strong><input type="number" id="seats_pk" step="1"/><span class=hint>Room ≤20 · 1:10</span></label><label><strong>Mature occupancy (%)</strong><input type="number" id="occ" step="any"/></label><label><strong>Year 1 ramp adjustment (%)</strong><input type="number" id="y1adj" step="any"/></label><label><strong>Tuition collected (%)</strong><input type="number" id="collect" step="any"/></label></div></section>
+<section class="card" id="tuition"><h2>Monthly tuition &amp; extras <span>12 months billed</span></h2><div class="fields"><label><strong>Infants tuition / month</strong><input type="number" id="tu_inf" step="any"/></label><label><strong>Toddlers tuition / month</strong><input type="number" id="tu_tod" step="any"/></label><label><strong>Twos tuition / month</strong><input type="number" id="tu_two" step="any"/></label><label><strong>Pre-K tuition / month</strong><input type="number" id="tu_pk" step="any"/></label><label><strong>Annual registration fee / child</strong><input type="number" id="reg" step="any"/></label><label><strong>Extra activities annual revenue</strong><input type="number" id="actRev" step="any"/><span class=hint>At mature enrollment; scales with enrollment</span></label><label><strong>Activities contribution margin (%)</strong><input type="number" id="actMargin" step="any"/></label><label><strong>Annual tuition growth (%)</strong><input type="number" id="tuGrowth" step="any"/></label></div></section>
+<section class="card" id="staff"><h2>Staff &amp; operating costs <span>Year 1 dollars</span></h2><div class="fields"><label><strong>Director annual salary</strong><input type="number" id="director" step="any"/></label><label><strong>Administrator annual salary</strong><input type="number" id="admin" step="any"/></label><label><strong>Teacher annual salary</strong><input type="number" id="teacher" step="any"/></label><label><strong>Aide annual salary</strong><input type="number" id="aide" step="any"/></label><label><strong>Extra aides per teacher</strong><input type="number" id="extraAides" step="any"/></label><label><strong>Shared floating aides</strong><input type="number" id="floaters" step="any"/></label><label><strong>Payroll burden & benefits (%)</strong><input type="number" id="burden" step="any"/></label><label><strong>Relief coverage on classroom wages (%)</strong><input type="number" id="relief" step="any"/></label><label><strong>Food per child / month</strong><input type="number" id="food" step="any"/></label><label><strong>Supplies per child / month</strong><input type="number" id="supplies" step="any"/></label><label><strong>Tuition processing fees (%)</strong><input type="number" id="proc" step="any"/></label><label><strong>Utilities annual</strong><input type="number" id="utilities" step="any"/></label><label><strong>Liability & contents insurance</strong><input type="number" id="insurance" step="any"/></label><label><strong>Cleaning annual</strong><input type="number" id="cleaning" step="any"/></label><label><strong>Marketing annual</strong><input type="number" id="marketing" step="any"/></label><label><strong>Licensing & training annual</strong><input type="number" id="licensing" step="any"/></label><label><strong>Software & accounting annual</strong><input type="number" id="software" step="any"/></label><label><strong>Maintenance annual</strong><input type="number" id="maintenance" step="any"/></label><label><strong>Office, bank, pest & other</strong><input type="number" id="otherOx" step="any"/></label><label><strong>Annual cost growth (%)</strong><input type="number" id="costGrowth" step="any"/></label></div></section>
+<section class="card" id="build"><h2>Build-out &amp; financing <span>Year 0</span></h2><div class="fields"><label><strong>Build-out reference target (line items govern)</strong><input type="number" id="buildRef" step="any"/></label><label><strong>Architectural/design</strong><input type="number" id="arch" step="any"/></label><label><strong>Permits & inspections</strong><input type="number" id="permits" step="any"/></label><label><strong>Security systems</strong><input type="number" id="security" step="any"/></label><label><strong>Construction & MEP</strong><input type="number" id="construction" step="any"/></label><label><strong>Outdoor/playground</strong><input type="number" id="outdoorBuild" step="any"/></label><label><strong>Furniture, cribs & equipment</strong><input type="number" id="furniture" step="any"/></label><label><strong>IT & setup</strong><input type="number" id="it" step="any"/></label><label><strong>Consulting & legal</strong><input type="number" id="legal" step="any"/></label><label><strong>Pre-opening recruiting & training</strong><input type="number" id="preopen" step="any"/></label><label><strong>Working-capital reserve</strong><input type="number" id="wc" step="any"/></label><label><strong>Debt-financed share (%)</strong><input type="number" id="debtPct" step="any"/></label><label><strong>Loan interest (%)</strong><input type="number" id="rate" step="any"/></label><label><strong>Loan term (years)</strong><input type="number" id="term" step="1"/></label><label><strong>Estimated effective tax rate (%)</strong><input type="number" id="tax" step="any"/></label><label><strong>Depreciation life (years)</strong><input type="number" id="depLife" step="1"/><span class=hint>Straight-line on build-out, playground, furniture, IT</span></label><label><strong>NOL carryforward (1=on, 0=off)</strong><input type="number" id="nolOn" step="1"/><span class=hint>Losses offset later taxable income, no expiry. Default ON.</span></label><label><strong>NOL usable share of taxable income (%)</strong><input type="number" id="nolLimit" step="any"/><span class=hint>100 = simple. Federal post-2017 rule is 80.</span></label></div></section>
+</div><div>
+<section class="card" id="siteCard"><h2>Site &amp; licensing checks <span>planning estimate, not a license</span></h2><div id="siteOut"></div></section>
+<section class="card" id="invest"><h2>Investment &amp; payback</h2><div id="investOut"></div></section>
+<section class="card"><h2>Break-even &amp; $200k solver <span>Year 3 · favorable age mix</span></h2><div id="solverOut"></div></section>
+</div></div>
+<section class="card" id="rooms"><h2>Room and age-group capacity <span>rooms &amp; staff at mature enrollment</span></h2><div class="table-wrap"><table id="roomTbl"></table></div><div id="roomNote" class="hint"></div></section>
+<section class="card" id="cf"><h2>Cash-flow view <span>per year · after full loan payment &amp; taxes</span></h2><div class="table-wrap"><table id="cfTbl"></table></div><footer class="note">Cash retained = Income before tax − Taxes − Principal + Depreciation = EBITDA − Interest − Principal − Taxes. Income before tax already deducts depreciation and interest, so adding depreciation back gives cash flow. Depreciation is straight-line on build-out, playground, furniture and IT over the depreciation life. Taxes use the NOL carryforward when it is on.</footer></section>
+<section class="card" id="pl"><h2>Annual profit and loss <span>USD / year</span></h2><div class="table-wrap"><table id="plTbl"></table></div>
+<footer class="note">Year 0 is startup funding. Loan principal reduces cash and debt; interest is an expense. Tax = rate × positive pre-tax income (no loss carryforward, as in the source). Depreciation is noncash.</footer></section>
+<section class="card" id="ramp"><h2>Enrollment ramp <span>share of seats enrolled each month · Year 3+ = mature occupancy</span></h2>
+<div class="table-wrap"><table class="ramp" id="rampTbl"></table></div>
+<footer class="note">The saved HTML did not include its month-by-month factors (it says they come from the School B pro forma). These defaults were reconstructed so that, with default seats, they reproduce the saved scenario's Year 1 and Year 2 enrollment, tuition, registration, food/supplies and payroll exactly. Treat them as calibrated, not sourced. Mature occupancy multiplies every year; the Year 1 ramp adjustment multiplies Year 1 only.</footer></section>
+<section class="card" id="notes"><h2>Method &amp; notes</h2><ul class="hint" style="font-size:.82rem">
+<li>Rent is charged at the leased sq ft × rate (includes NNN, taxes, HVAC, building insurance). Overhead lines and rent grow at the cost growth rate from Year 2. Tuition grows at the tuition growth rate from Year 2. The registration fee does not grow.</li>
+<li>Staffing runs month by month for each age group: rooms = ceil(kids ÷ room max), caregivers = ceil(kids ÷ ratio), one teacher per room, the rest aides. Payroll = (director + administrator + floaters at aide pay + classroom wages × (1 + relief)) × (1 + burden).</li>
+<li>Food and supplies are per enrolled child-month. Processing fees are a % of collected tuition. Activities cost = revenue × (1 − margin).</li>
+<li>Capacity: indoor = floor(leased × usable % ÷ 35). Outdoor = 2 × floor(outdoor sq ft ÷ 75) (75 sq ft for half the licensed capacity). Child toilets/sinks ≈ ceil((twos + Pre-K) ÷ 15).</li>
+<li>Equity payback = cumulative after-tax cash after principal, minus owner equity, interpolated within the year. Project payback = cumulative (EBITDA − tax) against total Year 0 uses.</li>
+<li>Break-even = smallest enrollment where Year 3 pre-tax income ≥ 0. $200k minimum = smallest enrollment where Year 3 after-tax ≥ $200,000. Both use the most profitable mix within seat limits that keeps at least one child in each offered age group.</li>
+<li>Shared use of the Renewal Life Space building needs its own premises, lease rights, egress and licensing review. This model has no revenue, staff or cost from Renewal Life Space. Market-rate reference: MD 2024 Market Rate Survey, Region X.</li></ul></section>
+</main>
+<script>
+const GROUPS=[{k:"inf",n:"Infants (under 18 months)",ratio:3,room:6},{k:"tod",n:"Toddlers (18–23 months)",ratio:3,room:9},{k:"two",n:"Twos (24–35 months)",ratio:6,room:12},{k:"pk",n:"Pre-K with languages (36–59 months)",ratio:10,room:20}];
+// Reconstructed monthly enrollment factors (share of seats), calibrated to the saved scenario's Year 1/Year 2 totals
+const RAMP_Y1=[[1,1,2,2,3,3,4,4,4,5,5,6].map(x=>x/6),[1,2,2,3,3,3,4,4,5,5,5,6].map(x=>x/6),[1,2,3,4,5,6,7,8,9,10,11,11].map(x=>x/12),[3,11,11,11,15,23,31,35,43,51,54,58].map(x=>x/60)];
+const RAMP_Y2=[[4,4,4,6,6,6,6,6,6,6,6,6].map(x=>x/6),[4,4,4,4,6,6,6,6,6,6,6,6].map(x=>x/6),Array(12).fill(1),[50,50,50,51,51,51,52,53,54,55,57,57].map(x=>x/60)];
+const DEFAULTS={sqft:4750,usable:65,outdoor:3300,toilets:6,adultToilet:1,rent:31.5,
+ seats_inf:6,seats_tod:6,seats_two:12,seats_pk:64,occ:100,y1adj:100,collect:97,
+ tu_inf:1600,tu_tod:1700,tu_two:1900,tu_pk:2100,reg:250,actRev:0,actMargin:55,tuGrowth:3,
+ director:88000,admin:47000,teacher:52000,aide:36000,extraAides:0,floaters:1,burden:23,relief:10,
+ food:105,supplies:45,proc:1.5,utilities:36000,insurance:24000,cleaning:28000,marketing:26000,licensing:11000,software:12000,maintenance:18000,otherOx:26000,costGrowth:3,
+ buildRef:372000,arch:41000,permits:15000,security:13000,construction:303000,outdoorBuild:22000,furniture:33000,it:9000,legal:9000,preopen:19000,wc:186000,
+ debtPct:90,rate:10,term:10,tax:27,depLife:10,nolOn:1,nolLimit:100,
+ ramp1:RAMP_Y1.map(r=>r.slice()),ramp2:RAMP_Y2.map(r=>r.slice())};
+const PRESETS={"B · 88 kids · $650k (default)":{},"A · 88 kids · $600k":{buildRef:343000,arch:38000,permits:14000,security:12000,construction:279000,outdoorBuild:21000,furniture:31000,it:9000,legal:8000,preopen:17000,wc:171000}};
+// Cash-sweep payoff: Year 1 losses draw on the working-capital reserve; each year, cash above the starting reserve (after tax and scheduled debt service) prepays principal. Taxes recomputed on the lower interest.
+function sweepPayoff(s){const c=capex(s),r=s.rate/100,pmt=loan(s).pmt;let bal=c.debt,pool=s.wc;const st={pool:0};for(let y=1;y<=40;y++){const o=yearOps(s,y,y<=2?enrollMonths(s,y):GROUPS.map((g,i)=>Array(12).fill(seats(s)[i]*s.occ/100)));const dep=y<=s.depLife?c.dep/s.depLife:0;const int=bal*r;const prin=Math.min(bal,Math.max(0,pmt-int));const pre=o.ebitda-dep-int;const tax=taxNOL(s,pre,st);bal-=prin;pool+=o.ebitda-tax-int-prin;if(pool>s.wc&&bal>0){const x=Math.min(bal,pool-s.wc);bal-=x;pool-=x;}if(bal<=0.5)return y;}return null;}
+// NOL carryforward: losses build a pool (no expiry) that offsets later taxable income, up to nolLimit% of that year's income
+function taxNOL(s,pre,st){if(pre<=0){if(s.nolOn)st.pool+=-pre;return 0;}let use=s.nolOn?Math.min(st.pool,pre*s.nolLimit/100):0;st.pool-=use;return (pre-use)*s.tax/100;}
+const r9=x=>Math.round(x*1e9)/1e9;
+function grpStaff(k,g){k=r9(k);if(k<=0)return{rooms:0,t:0,a:0};const rooms=Math.ceil(k/g.room),c=Math.ceil(k/g.ratio);return{rooms,t:rooms,a:c-rooms};}
+function seats(s){return GROUPS.map(g=>+s["seats_"+g.k]||0);}
+function tuit(s){return GROUPS.map(g=>+s["tu_"+g.k]||0);}
+function enrollMonths(s,y){const se=seats(s),o=s.occ/100;return GROUPS.map((g,i)=>{const out=[];for(let m=0;m<12;m++){let f=y==1?s.ramp1[i][m]*s.y1adj/100:y==2?s.ramp2[i][m]:1;f=Math.min(1,f);out.push(se[i]*f*o);}return out;});}
+function capex(s){const bo=s.arch+s.permits+s.security+s.construction,other=s.outdoorBuild+s.furniture+s.it+s.legal+s.preopen+s.wc;const total=bo+other,debt=total*s.debtPct/100;return{bo,other,total,debt,equity:total-debt,dep:bo+s.outdoorBuild+s.furniture+s.it};}
+function loan(s){const c=capex(s),r=s.rate/100,n=s.term;const pmt=n>0?(r>0?c.debt*r/(1-Math.pow(1+r,-n)):c.debt/n):0;let bal=c.debt;const rows=[];for(let y=1;y<=5;y++){if(y>n||bal<=0.005){rows.push({int:0,prin:0,bal});continue;}const int=bal*r,prin=Math.min(bal,pmt-int);bal-=prin;rows.push({int,prin,bal});}return{pmt,rows,debt:c.debt};}
+function yearOps(s,y,em){// em: per-group arrays of 12 monthly enrollments
+ const tg=Math.pow(1+s.tuGrowth/100,y-1),cg=Math.pow(1+s.costGrowth/100,y-1),tu=tuit(s);
+ let tuition=0,cm=0,tm=0,am=0,capSeats=seats(s).reduce((a,b)=>a+b,0);
+ for(let m=0;m<12;m++){GROUPS.forEach((g,i)=>{const k=em[i][m];tuition+=k*tu[i]*s.collect/100*tg;cm+=k;const st=grpStaff(k,g);tm+=st.t;am+=st.a+st.t*s.extraAides;});}
+ const avg=cm/12,reg=avg*s.reg,act=capSeats>0?s.actRev*(avg/capSeats)*tg:0,rev=tuition+reg+act;
+ const classroom=(tm*s.teacher+am*s.aide)/12;
+ const payroll=(s.director+s.admin+s.floaters*s.aide+classroom*(1+s.relief/100))*(1+s.burden/100)*cg;
+ const food=cm*(s.food+s.supplies)*cg+tuition*s.proc/100+act*(1-s.actMargin/100);
+ const rent=s.sqft*s.rent*cg;
+ const ox=(s.utilities+s.insurance+s.cleaning+s.marketing+s.licensing+s.software+s.maintenance+s.otherOx)*cg;
+ const ebitda=rev-payroll-food-rent-ox;
+ return{avg,tuition,reg,act,rev,payroll,food,rent,ox,ebitda,tm,am};}
+function model(s){const c=capex(s),L=loan(s),yrs=[];let cum=-c.equity,cumProj=-c.total,pay=null,payProj=null,prevCum=cum,prevProj=cumProj,minCum=cum;
+ const nst={pool:0};for(let y=1;y<=5;y++){const o=yearOps(s,y,enrollMonths(s,y));const dep=y<=s.depLife&&s.depLife>0?c.dep/s.depLife:0;const lr=L.rows[y-1];const pre=o.ebitda-dep-lr.int;const tax=taxNOL(s,pre,nst);const ni=pre-tax;const cash=ni+dep-lr.prin;
+  cum+=cash;cumProj+=o.ebitda-tax;
+  if(pay===null&&cum>=0)pay=y-1+(cash>0?Math.min(1,-prevCum/cash):1);
+  if(payProj===null&&cumProj>=0)payProj=y-1+Math.min(1,-prevProj/(o.ebitda-tax));
+  prevCum=cum;prevProj=cumProj;minCum=Math.min(minCum,cum);
+  yrs.push({...o,nolEnd:nst.pool,dep,int:lr.int,prin:lr.prin,bal:lr.bal,pre,tax,ni,cash,cum});}
+ return{c,L,yrs,pay,payProj,cum5:cum,minCum};}
+// Year 3 steady-state P&L for a given fixed per-group headcount (used by solvers)
+function y3For(s,kids){const em=kids.map(k=>Array(12).fill(k));const o=yearOps(s,3,em);const c=capex(s),L=loan(s);const dep=3<=s.depLife?c.dep/s.depLife:0;const pre=o.ebitda-dep-L.rows[2].int;const tax=Math.max(0,pre)*s.tax/100;return{...o,pre,ni:pre-tax};}
+function bestMix(s,N){const se=seats(s).map(x=>Math.floor(x*s.occ/100+1e-9));const lo=se.map(x=>x>0?1:0);let best=null;
+ for(let a=lo[0];a<=se[0];a++)for(let b=lo[1];b<=se[1];b++)for(let c=lo[2];c<=se[2];c++){const d=N-a-b-c;if(d<lo[3]||d>se[3])continue;const r=y3For(s,[a,b,c,d]);if(!best||r.ni>best.r.ni)best={kids:[a,b,c,d],r};}return best;}
+function minN(s,test){const se=seats(s).map(x=>Math.floor(x*s.occ/100+1e-9));const tot=se.reduce((a,b)=>a+b,0),lo=se.filter(x=>x>0).length;for(let N=lo;N<=tot;N++){const b=bestMix(s,N);if(b&&test(b.r))return{N,b};}return null;}
+function site(s){const ui=s.sqft*s.usable/100;return{usableIn:ui,indoorCap:Math.floor(ui/35+1e-9),outdoorCap:2*Math.floor(s.outdoor/75+1e-9)};}
+if(typeof module!=="undefined")module.exports={DEFAULTS,model,minN,site,bestMix,y3For};
+
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const SCALARS=Object.keys(DEFAULTS).filter(k=>!k.startsWith("ramp"));
+let state=JSON.parse(JSON.stringify(DEFAULTS));
+function buildRamp(){let h="<tr><th>Year · group</th>"+Array.from({length:12},(_,i)=>`<th>M${i+1}</th>`).join("")+"</tr>";
+ [1,2].forEach(y=>GROUPS.forEach((g,i)=>{h+=`<tr><td>Y${y} ${g.n.split(" (")[0]}</td>`+Array.from({length:12},(_,m)=>`<td><input type="number" step="any" data-y="${y}" data-g="${i}" data-m="${m}"/></td>`).join("")+"</tr>";}));$("rampTbl").innerHTML=h;}
+function write(s){state=JSON.parse(JSON.stringify({...DEFAULTS,...s}));SCALARS.forEach(k=>$(k).value=state[k]);
+ document.querySelectorAll("#rampTbl input").forEach(el=>{const v=state["ramp"+el.dataset.y][el.dataset.g][el.dataset.m];el.value=+(v*100).toFixed(4);});}
+function read(){SCALARS.forEach(k=>{const v=parseFloat($(k).value);state[k]=isFinite(v)?v:0;});
+ document.querySelectorAll("#rampTbl input").forEach(el=>{const v=parseFloat(el.value);state["ramp"+el.dataset.y][el.dataset.g][el.dataset.m]=isFinite(v)?v/100:0;});return state;}
+function render(){const s=read(),r=model(s),y=r.yrs,si=site(s),se=seats(s),tot=se.reduce((a,b)=>a+b,0);
+ const cap=Math.min(si.indoorCap,si.outdoorCap);
+ const m200=minN(s,x=>x.ni>=200000),be=minN(s,x=>x.pre>=0);
+ const K=(l,v,c="")=>`<div class="kpi"><div class="label">${l}</div><div class="value ${c}">${v}</div></div>`;
+ $("kpis").innerHTML=K("Year 3 after-tax result",money(y[2].ni),y[2].ni<0?"bad":y[2].ni<200000?"warn":"")+K("Year 5 after-tax result",money(y[4].ni),y[4].ni<0?"bad":"")+
+  K("Mature $200k minimum",m200?m200.N+" children":"Not reached",m200?"":"bad")+K("Planned capacity",`${Math.round(tot*s.occ/100)} / ${cap} space cap`,tot*s.occ/100>cap?"bad":"")+
+  K("Equity payback",r.pay===null?"Beyond 5 years":r.pay.toFixed(1)+" years",r.pay===null?"warn":"");
+ // site
+ const twoPk=se[2]+se[3],toiletNeed=Math.ceil(twoPk*s.occ/100/15-1e-9);const fl=[];
+ if(tot*s.occ/100>si.indoorCap)fl.push(`Enrollment exceeds the indoor cap of ${si.indoorCap}.`);
+ if(tot*s.occ/100>si.outdoorCap)fl.push(`Enrollment exceeds the outdoor cap of ${si.outdoorCap}. Needs ${Math.ceil(tot*s.occ/100/2)*75} outdoor sq ft.`);
+ if(s.toilets<toiletNeed)fl.push(`Needs about ${toiletNeed} child toilets/sinks; ${s.toilets} entered.`);
+ if(!s.adultToilet)fl.push("No separate adult toilet entered.");
+ if(r.minCum+r.c.equity< -s.wc)fl.push(`Lowest cumulative operating cash after debt service (${money(r.minCum+r.c.equity)}) goes beyond the working-capital reserve of ${money(s.wc)}.`);
+ const boDiff=r.c.bo-s.buildRef;
+ $("siteOut").innerHTML=`<table><tr><td>Usable indoor classroom area</td><td>${Math.round(si.usableIn).toLocaleString()} sq ft</td></tr><tr><td>Indoor cap (35 sq ft/child)</td><td>${si.indoorCap}</td></tr><tr><td>Outdoor cap (75 sq ft for half of capacity)</td><td>${si.outdoorCap}</td></tr><tr><td>Child toilets/sinks needed (twos + Pre-K ÷ 15)</td><td>${toiletNeed} (have ${s.toilets})</td></tr><tr><td>Fit-out per leased sq ft</td><td>${money(r.c.bo/s.sqft)}</td></tr><tr><td>Build-out line items vs reference target</td><td>${boDiff===0?"on target":money(boDiff)}</td></tr></table>`+(fl.length?fl.map(f=>`<div class="flag"><strong>Check:</strong> ${f}</div>`).join(""):`<div class="hint">No capacity, toilet or reserve warnings.</div>`);
+ $("investOut").innerHTML=`<table><tr><td>Build-out components</td><td>${money(r.c.bo)}</td></tr><tr><td>Other setup, equipment &amp; reserve</td><td>${money(r.c.other)}</td></tr><tr class="total"><td>Total Year 0 uses</td><td>${money(r.c.total)}</td></tr><tr><td>Debt raised</td><td>${money(r.c.debt)}</td></tr><tr><td>Owner equity</td><td>${money(r.c.equity)}</td></tr><tr><td>Annual loan payment</td><td>${money(r.L.pmt)}</td></tr><tr><td>Year 5 cumulative cash after owner equity</td><td>${money(r.cum5)}</td></tr><tr><td>Equity payback</td><td>${r.pay===null?"Beyond five years":r.pay.toFixed(1)+" operating years"}</td></tr><tr><td>Total project capital payback</td><td>${r.payProj===null?"Beyond five years":r.payProj.toFixed(1)+" years"}</td></tr><tr><td>Loan paid off — scheduled</td><td>Year ${s.term}</td></tr><tr><td>Loan paid off — sweeping free cash to principal</td><td>${(p=>p?"Year "+p:"Not within 40 years")(sweepPayoff(s))}</td></tr><tr><td>Debt still owed after Year 5</td><td>${money(y[4].bal)}</td></tr></table>`;
+ const mix=b=>b?b.b.kids.map((k,i)=>`${k} ${GROUPS[i].n.split(" (")[0].toLowerCase()}`).join(", "):"";
+ $("solverOut").innerHTML=`<p><strong>Year 3 operating break-even:</strong> ${be?be.N+" enrolled ("+mix(be)+")":"not reached within seat limits"}</p><p><strong>Year 3 after-tax ≥ $200,000:</strong> ${m200?m200.N+" enrolled ("+mix(m200)+")":"not reached within seat limits"}</p><p class="hint">Each offered age group keeps at least one child, using the most profitable mix within the seat limits. Full staffing and actual room allocation still need review.</p>`;
+ // rooms
+ let rh="<tr><th>Age group</th><th>Kids</th><th>Rooms</th><th>Room max</th><th>Site max*</th><th>Teachers</th><th>Aides</th><th>With one more room</th></tr>",T={k:0,r:0,t:0,a:0,rm:0};
+ GROUPS.forEach((g,i)=>{const k=se[i]*s.occ/100,st=grpStaff(k,g),others=tot*s.occ/100-k,smax=Math.max(0,Math.min(cap-others,(st.rooms||1)*g.room));T.k+=k;T.r+=st.rooms;T.t+=st.t;T.a+=st.a+st.t*s.extraAides;T.rm+=st.rooms*g.room;
+  rh+=`<tr><td>${g.n}<div class="hint">room ≤${g.room} · 1:${g.ratio}</div></td><td>${+k.toFixed(2)}</td><td>${st.rooms}</td><td>${st.rooms*g.room}</td><td>${Math.floor(smax)}</td><td>${st.t}</td><td>${st.a+st.t*s.extraAides}</td><td>${(st.rooms+1)*g.room}</td></tr>`;});
+ rh+=`<tr class="total"><td>Total (+ ${s.floaters} shared floater${s.floaters==1?"":"s"})</td><td>${+T.k.toFixed(2)}</td><td>${T.r}</td><td>${T.rm}</td><td>${cap}</td><td>${T.t}</td><td>${T.a}</td><td></td></tr>`;$("roomTbl").innerHTML=rh;
+ $("roomNote").innerHTML=`*Site max holds the other groups steady, limited by the estimated site cap (${si.indoorCap} indoor, ${si.outdoorCap} outdoor) and current rooms. Filling current rooms (${T.rm} children) would need about ${Math.ceil(T.rm*35/(s.usable/100)).toLocaleString()} leased sq ft at ${s.usable}% usable. Each actual room needs 35 usable sq ft per child and an approved floor plan.`;
+ // P&L
+ const rows=[["Children enrolled",x=>Math.round(x.avg),0,1],["Tuition revenue","tuition"],["Registration fees","reg"],["Extra activity revenue","act"],["Total revenue","rev",0,0,1],["Payroll, benefits & relief","payroll"],["Food, supplies & activities cost","food"],["Rent including NNN","rent"],["Utilities, insurance & overhead","ox"],["EBITDA","ebitda",0,0,1],["Depreciation (noncash)","dep"],["Loan interest","int"],["Income before tax","pre"],["Estimated income tax","tax"],["Net income / (loss)","ni",0,0,1],["Loan principal (cash only)","prin"],["After-debt cash flow","cash",-r.c.equity],["Ending debt balance","bal",r.c.debt]];
+ let ph="<tr><th>Line</th><th>Year 0</th>"+[1,2,3,4,5].map(i=>`<th>Year ${i}</th>`).join("")+"</tr>";
+ rows.forEach(([l,f,y0,cnt,b])=>{const v=x=>typeof f=="function"?f(x):x[f];const fmt=n=>cnt?n:money(n);ph+=`<tr class="${b?"total":""}"><td>${l}</td><td>${fmt(y0||0)}</td>`+y.map(x=>`<td class="${v(x)<0?"neg":""}">${fmt(v(x))}</td>`).join("")+"</tr>";});
+ $("plTbl").innerHTML=ph;
+ {const C=[["EBITDA (pre-debt operating income)","ebitda"],["Interest","int"],["Principal","prin"],["Full loan payment",x=>x.int+x.prin],["Depreciation (straight-line)","dep"],["Income before tax","pre"],["Taxes"+(s.nolOn?" (with NOL)":" (no NOL)"),"tax"],["NOL carried forward at year end","nolEnd"],["After-tax profit","ni",1],["Cash retained = pre-tax − tax − principal + depreciation","cash",1]];const v=(f,x)=>typeof f=="function"?f(x):x[f];let h="<tr><th>Line</th>"+[1,2,3,4,5].map(i=>`<th>Year ${i}</th>`).join("")+"<th>5-yr total</th></tr>";C.forEach(([l,f,b])=>{h+=`<tr class="${b?"total":""}"><td>${l}</td>`+y.map(x=>`<td class="${v(f,x)<0?"neg":""}">${money(v(f,x))}</td>`).join("")+`<td>${f==="nolEnd"?"":money(y.reduce((a,x)=>a+v(f,x),0))}</td></tr>`;});$("cfTbl").innerHTML=h;}window._last={s,r};}
+function csv(){const {s,r}=window._last;const L=[["Line","Y1","Y2","Y3","Y4","Y5"]];[["Children",x=>x.avg],["Tuition","tuition"],["Registration","reg"],["Activities","act"],["Revenue","rev"],["Payroll","payroll"],["Food/supplies/activities","food"],["Rent","rent"],["Overhead","ox"],["EBITDA","ebitda"],["Depreciation","dep"],["Interest","int"],["Pre-tax","pre"],["Tax","tax"],["Net income","ni"],["Principal","prin"],["After-debt cash","cash"],["Debt balance","bal"]].forEach(([l,f])=>L.push([l,...r.yrs.map(x=>(typeof f=="function"?f(x):x[f]).toFixed(2))]));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));a.download="kidslanguageworld-pl.csv";a.click();}
+const LS="klw-daycare-scenarios";const getSaved=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}};
+function refreshSaved(){const o=getSaved();$("savedList").innerHTML=Object.keys(o).length?Object.keys(o).map(k=>`<option>${k.replace(/</g,"&lt;")}</option>`).join(""):"<option value=''>(no saved scenarios)</option>";}
+function bind(){document.querySelectorAll("main input[type=number]").forEach(el=>{el.addEventListener("input",render);el.addEventListener("change",render);});
+ $("presetList").innerHTML=Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join("");$("btnPreset").onclick=()=>{const n=$("presetList").value;write({...DEFAULTS,...PRESETS[n]});render();$("savedStatus").textContent="Loaded built-in “"+n+"”.";};
+ $("btnReset").onclick=()=>{write(DEFAULTS);render();$("savedStatus").textContent="Defaults restored (Scenario B: 88 kids, $650k).";};
+ $("btnSave").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:"application/json"}));a.download="kidslanguageworld-scenario.json";a.click();};
+ $("fileLoad").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{write(JSON.parse(rd.result));render();}catch(e){alert("Could not parse JSON: "+e.message);}};rd.readAsText(f);};
+ $("btnCsv").onclick=csv;
+ $("btnStore").onclick=()=>{const n=$("saveName").value.trim()||("Scenario "+new Date().toLocaleString());const o=getSaved();o[n]=read();localStorage.setItem(LS,JSON.stringify(o));refreshSaved();$("savedList").value=n;$("savedStatus").textContent="Saved “"+n+"”.";};
+ $("btnLoadSaved").onclick=()=>{const o=getSaved(),n=$("savedList").value;if(o[n]){write(o[n]);render();$("savedStatus").textContent="Loaded “"+n+"”.";}};
+ $("btnDelSaved").onclick=()=>{const o=getSaved(),n=$("savedList").value;if(o[n]&&confirm("Delete “"+n+"”?")){delete o[n];localStorage.setItem(LS,JSON.stringify(o));refreshSaved();}};}
+buildRamp();write(DEFAULTS);bind();refreshSaved();render();
+// Fixed header offset + Download PDF (print) — wiring restored from source app; no math changes
+(function(){const top=$("appTop"),pad=()=>{const hgt=top.offsetHeight;document.body.style.paddingTop=hgt+"px";document.documentElement.style.setProperty("--topH",hgt+"px");};pad();addEventListener("resize",pad);if(window.ResizeObserver)new ResizeObserver(pad).observe(top);
+ const prep=()=>{const now=new Date().toLocaleString("en-US",{dateStyle:"long",timeStyle:"short"});$("printHead").innerHTML=`<h1>${document.querySelector("header.app h1").textContent}</h1><div>Scenario as of ${now}</div><div class="draft-banner">${document.querySelector("#appTop .draft-banner").textContent}</div>`;render();};
+ addEventListener("beforeprint",prep);$("btnPdf").onclick=()=>{prep();window.print();};})();
+</script></body></html>
